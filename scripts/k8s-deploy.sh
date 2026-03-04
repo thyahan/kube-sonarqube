@@ -20,7 +20,10 @@ if ! kubectl get namespace cert-manager &>/dev/null; then
     kubectl apply -f https://github.com/cert-manager/cert-manager/releases/latest/download/cert-manager.yaml
     echo "Waiting for cert-manager to be ready..."
     kubectl wait --for=condition=Available deployment/cert-manager -n cert-manager --timeout=120s
+    kubectl wait --for=condition=Available deployment/cert-manager-cainjector -n cert-manager --timeout=120s
     kubectl wait --for=condition=Available deployment/cert-manager-webhook -n cert-manager --timeout=120s
+    echo "Waiting for webhook to be fully ready..."
+    sleep 10
     echo ""
 fi
 
@@ -58,3 +61,6 @@ echo ""
 echo "Make sure your AdGuard DNS maps sonarqube.home -> your server IP"
 echo ""
 echo "Default credentials: admin / admin"
+echo ""
+echo "To access from other machines, export the CA certificate:"
+echo "  $SCRIPT_DIR/export-ca-cert.sh"

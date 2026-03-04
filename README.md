@@ -1,40 +1,6 @@
 # SonarQube Server
 
-Standalone SonarQube server for code quality analysis. Runs SonarQube Community Edition + PostgreSQL. Supports both Docker Compose (local dev) and k3s (homeserver deployment).
-
-## Deployment Options
-
-- [Docker Compose](#docker-compose) — local development
-- [k3s (Kubernetes)](#k3s-deployment) — homeserver
-
----
-
-## Docker Compose
-
-### Requirements
-
-- Docker Desktop with 6GB+ RAM allocated
-- Port 9000 available
-
-### Setup
-
-```bash
-cp .env.example .env
-bash scripts/start.sh
-```
-
-Wait 2-3 minutes, then open http://localhost:9000 (default: `admin` / `admin`).
-
-### Commands
-
-```bash
-bash scripts/start.sh     # Start server
-bash scripts/status.sh    # Check status
-bash scripts/stop.sh      # Stop (data preserved)
-docker compose down -v     # Remove all data
-```
-
----
+Standalone SonarQube server for code quality analysis. Runs SonarQube Community Edition + PostgreSQL on k3s.
 
 ## k3s Deployment
 
@@ -72,10 +38,14 @@ Add a DNS rewrite in AdGuard Home:
 
 ### First-Time Configuration
 
-1. Open https://sonarqube.home (accept the self-signed cert warning)
-2. Login with `admin` / `admin`
-3. Change the password when prompted
-4. Generate a token: **My Account > Security > Generate Token**
+1. Export the self-signed CA cert so your browser trusts it:
+   ```bash
+   bash scripts/export-ca-cert.sh
+   ```
+2. Open https://sonarqube.home
+3. Login with `admin` / `admin`
+4. Change the password when prompted
+5. Generate a token: **My Account > Security > Generate Token**
 
 ### Monitor
 
@@ -106,7 +76,7 @@ bash scripts/k8s-destroy.sh
 From any project directory with a `sonar-project.properties`:
 
 ```bash
-export SONAR_HOST_URL=https://sonarqube.home   # or http://localhost:9000
+export SONAR_HOST_URL=https://sonarqube.home
 export SONAR_TOKEN=<your-token>
 
 docker run --rm \
@@ -127,7 +97,7 @@ sonar.sources=src
 
 ## Troubleshooting
 
-### k3s: SonarQube pod stuck in CrashLoopBackOff
+### SonarQube pod stuck in CrashLoopBackOff
 
 Usually a `vm.max_map_count` issue. The init container handles this, but if running on a restricted node:
 
@@ -137,7 +107,7 @@ sudo sysctl -w vm.max_map_count=524288
 echo "vm.max_map_count=524288" | sudo tee -a /etc/sysctl.conf
 ```
 
-### k3s: Certificate not working
+### Certificate not working
 
 Check cert-manager issued the certificate:
 
