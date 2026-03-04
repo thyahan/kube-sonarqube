@@ -1,0 +1,45 @@
+# Traefik IngressRoute (k3s built-in)
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: sonarqube
+  namespace: sonarqube
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`sonarqube.home`)
+      kind: Rule
+      services:
+        - name: sonarqube
+          port: 9000
+  tls:
+    secretName: sonarqube-tls-secret
+---
+# HTTP -> HTTPS redirect
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: sonarqube-redirect
+  namespace: sonarqube
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`sonarqube.home`)
+      kind: Rule
+      middlewares:
+        - name: redirect-https
+      services:
+        - name: sonarqube
+          port: 9000
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: sonarqube
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true

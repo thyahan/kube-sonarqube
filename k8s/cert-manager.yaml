@@ -1,0 +1,45 @@
+# Self-signed CA for .home domains
+# Requires cert-manager to be installed:
+#   kubectl apply -f https://github.com/cert-manager/cert-manager/releases/latest/download/cert-manager.yaml
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned-issuer
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sonarqube-ca
+  namespace: sonarqube
+spec:
+  isCA: true
+  commonName: sonarqube-ca
+  secretName: sonarqube-ca-secret
+  issuerRef:
+    name: selfsigned-issuer
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: sonarqube-ca-issuer
+  namespace: sonarqube
+spec:
+  ca:
+    secretName: sonarqube-ca-secret
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sonarqube-tls
+  namespace: sonarqube
+spec:
+  secretName: sonarqube-tls-secret
+  dnsNames:
+    - sonarqube.home
+  issuerRef:
+    name: sonarqube-ca-issuer
+    kind: Issuer
